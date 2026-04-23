@@ -7,36 +7,31 @@ module.exports = function(RED) {
         this.host = n.host;
         this.openSource = n.openSource;
         this.token="UNVALID TOKEN";
+        this.otp = n.otp;
         if(!this.openSource){
-            const myHeaders = new Headers();
-            myHeaders.append("Content-Type", "application/json");
-            
-
-            const raw = JSON.stringify({
-            "email": this.username,
-            "password": this.password,
-            "getToken": true
-            });
-
-            const requestOptions = {
-            method: "POST",
-            headers: myHeaders,
-            body: raw,
-            redirect: "follow"
-            };
+            const self = this;
             (async()=>{
                 try{
-                    let res = await fetch(this.host+"/api/session", requestOptions);
-                    if(!res.ok){console.log("fetch failed "+res.statusText)}
-                    else{
+                    const myHeaders = new Headers();
+                    myHeaders.append("Content-Type", "application/json");
+                    const body = { "email": self.username, "password": self.password, "getToken": true };
+                    if(self.otp){ body["code"] = self.otp; }
+                    let res = await fetch(self.host+"/api/session", {
+                        method: "POST", headers: myHeaders,
+                        body: JSON.stringify(body), redirect: "follow"
+                    });
+                    if(res.status === 401){
+                        console.log("piSignage: OTP required - check your email, enter the code in the node config and redeploy");
+                    } else if(!res.ok){
+                        console.log("piSignage: fetch failed "+res.statusText);
+                    } else {
                         res = await res.json();
-                        this.token=res['token'];
+                        self.token = res['token'];
+                        console.log("piSignage: authentication successful");
                     }
                 }
-                catch(e){console.log(e)};
+                catch(e){ console.log(e); }
             })();
-            
-            
         }
         
 

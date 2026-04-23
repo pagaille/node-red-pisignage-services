@@ -7,6 +7,7 @@
             password: {value: "", type:"password"},
             host: {value: ""},
             openSource:{value:""},
+            otp: {value: ""},
         },
 
         oneditprepare: function(){
@@ -46,6 +47,10 @@
     <div class="form-row">
         <label for="node-config-input-openSource"><i class="fa fa-hashtag"></i> Open-source server</label>
         <input type="checkbox" id="node-config-input-openSource" style="width:70%">
+    </div>
+    <div class="form-row" id="row-otp">
+        <label for="node-config-input-otp"><i class="fa fa-key"></i> OTP Code</label>
+        <input type="text" id="node-config-input-otp" placeholder="Remplir uniquement si OTP reçu par email">
     </div>
 
 
