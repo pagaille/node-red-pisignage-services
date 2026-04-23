@@ -28,10 +28,10 @@ module.exports = function(RED) {
                 try{
                     let res = await fetch(this.host+"/api/session", requestOptions);
                     if(!res.ok){console.log("fetch failed "+res.statusText)}
-                    else{this.cookie=res['headers'].getSetCookie();
-                    res = await res.json();
-                    this.token=res['token'];
-                }
+                    else{
+                        res = await res.json();
+                        this.token=res['token'];
+                    }
                 }
                 catch(e){console.log(e)};
             })();
@@ -57,8 +57,7 @@ module.exports = function(RED) {
         node.on('input', function(msg) {
             let headers = new Headers();
             if(!this.creds.openSource){
-                headers.set('Authorization', 'Bearer ' +  this.creds.token);
-                headers.append("Cookie", this.creds.cookie[0].split(';')[0]);
+                headers.set('x-access-token', this.creds.token);
             }
             else{
                 headers.set('Authorization', 'Basic ' + btoa(this.creds.username + ":" + this.creds.password));
