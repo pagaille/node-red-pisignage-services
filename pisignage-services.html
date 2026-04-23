@@ -1,0 +1,328 @@
+<script type="text/javascript">
+    RED.nodes.registerType('client-pisignage-credentials',{
+        category: 'config',
+        defaults: {
+            name: {value: ""},
+            username: {value: ""},
+            password: {value: "", type:"password"},
+            host: {value: ""},
+            openSource:{value:""},
+        },
+
+        oneditprepare: function(){
+
+            
+        },
+        oneditsave: function() {
+            
+        },
+        oneditresize: function() {
+            
+        },
+        label: function() {
+            return this.name;
+        }
+    });
+</script>
+
+<script type="text/x-red" data-template-name="client-pisignage-credentials">
+    <div class="form-row">
+        <label for="node-config-input-name"><i class="fa fa-tag"></i> Name</label>
+        <input type="text" id="node-config-input-name" placeholder="Name">
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-host"><i class="fa fa-lock"></i> Host</label>
+        <input type="text" id="node-config-input-host">
+    </div>
+
+    <div class="form-row" id="row-username">
+        <label for="node-config-input-username"><i class="fa fa-lock"></i> Username</label>
+        <input type="text" id="node-config-input-username">
+    </div>
+    <div class="form-row" id="row-password">
+        <label for="node-config-input-password"><i class="fa fa-lock"></i> Password</label>
+        <input type="password" id="node-config-input-password">
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-openSource"><i class="fa fa-hashtag"></i> Open-source server</label>
+        <input type="checkbox" id="node-config-input-openSource" style="width:70%">
+    </div>
+
+
+
+    
+</script>
+
+
+
+<script type="text/javascript">
+    const structure={
+        files:{
+            "GET ALL":[],
+            "GET ONE":[{name:"File's name", type:"str"}],
+            "DELETE":[{name:"File's name", type:"str"}],
+            "POST FROM LOCAL":[{name:"File's path", type:"str"}],
+            "POST FROM STREAM":[{name:"Data's stream", type:"str"},{name:"File's name", type:"str"},{name:"Mime-type", type:"str"}],
+            "RENAME":[{name:"File's name", type:"str"},{name:"New name", type:"str"}]
+        },
+        players:{
+            "GET ALL":[],
+            "GET ONE":[{name:"Player's id", type:"str"}],
+            "DELETE":[{name:"Player's id", type:"str"}],
+            "CREATE":[
+                {name:"Player's name", type:"str"},
+                {name:"Group's id", type:"str"},
+                {name:"Group's name", type:"str"},
+                {name:"Timezone", type:"str"},
+                {name:"Serial number", type:"str"},
+                {name:"Location", type:"str"},
+                {name:"Managed", type:"bool", default:false},
+            ],
+            "UPDATE":[
+                {name:"Player's id", type:"str"},
+                {name:"Player's name", type:"str"},
+                {name:"Group's id", type:"str"},
+                {name:"Group's name", type:"str"},
+                {name:"Timezone", type:"str"},
+                {name:"Serial number", type:"str"},
+                {name:"Location", type:"str"},
+                {name:"Managed", type:"bool", default:false},
+            ],
+            "TV ON/OFF":[{name:"Player's id", type:"str"},{name:"TV ON", type:"bool", default:false}],
+            "CONTROLS":[{name:"Player's id", type:"str"},{
+                        name:"Command", 
+                        type:"select", 
+                        options:["Toggle pause","Next asset","Previous asset"],
+                        default:"Toggle pause"
+                    }
+            ],
+        },
+        playlists:{
+            "GET ALL":[],
+            "GET ONE":[{name:"Playlist's name", type:"str"}],
+            "DELETE":[{name:"Playlist's name", type:"str"}],
+            "CREATE":[{name:"Playlist's name", type:"str"}],
+            "ADD FILE":[{name:"Playlist's name", type:"str"},{name:"File's name", type:"str"},{name:"Duration", type:"num", default:10},{name:"Is video", type:"bool", default:false}],
+            "REMOVE FILE":[{name:"Playlist's name", type:"str"},{name:"File's name", type:"str"}]
+        },
+        groups:{
+            "GET ALL":[],
+            "GET ONE":[{name:"Group's id", type:"str"}],
+            "DELETE":[{name:"Group's id", type:"str"}],
+            "CREATE":[{name:"Group's name", type:"str"}],
+            "DEPLOY":[{name:"Group's id", type:"str"},{name:"Shuffle playlists", type:"bool", default:false},{name:"Combine playlists", type:"bool", default:true}],
+            "ADD PLAYLIST & DEPLOY":[{name:"Group's id", type:"str"},{name:"Playlist's name", type:"str"},{name:"Shuffle playlists", type:"bool", default:false},{name:"Combine playlists", type:"bool", default:true}],
+            "REMOVE PLAYLIST & DEPLOY":[{name:"Group's id", type:"str"},{name:"Playlist's name", type:"str"},{name:"Shuffle playlists", type:"bool", default:false},{name:"Combine playlists", type:"bool", default:true}]
+        }
+    };
+    RED.nodes.registerType('pisignage-services',{
+        category: 'pisignage',
+        color: '#a6bbcf',
+        defaults: {
+            creds: {type:"client-pisignage-credentials",required:true},
+            content:{value:"files"},
+            method: {value:"GET ALL"},
+            complexPayload: {value: []},
+        },
+        inputs: 1,
+        outputs: 1,
+        icon: "pisignage.png",
+        oneditprepare: function(){
+            //variables
+           
+            
+            
+            //functions
+            function manageDisplay(){
+                generateComplexField(structure[$("#node-input-content").val()][$('#node-input-method').val()])
+            }
+          
+            // function generateComplexField(object){
+            //     $('#complexPayload').empty();
+            //     object.map((element,i)=>{
+            //     var row = $('<div/>',{style:"display:flex; align-items: baseline; margin-top:8px;"})
+            //     .appendTo($('#complexPayload'));
+            //     $('<div/>',{style:"display:inline-block;text-align:right; width:120px; padding-right:10px; box-sizing:border-box;"})
+            //                     .text(" "+element[0]+" :")
+            //                     .appendTo(row);
+            //         var complexPayloadWidget = $('<input/>',{class:"classComplexPayload",id:"property"+i,type:"text",style:"width: 300px;"})
+            //         .appendTo(row).typedInput({types:['msg','flow','global',element[1]]});
+                    
+            //         complexPayloadWidget.typedInput('value',"test value "+i);
+            //         if(!Array.isArray(element[1])){
+            //             complexPayloadWidget.typedInput('type',element[1]);
+            //         }
+            //         else{
+            //             complexPayloadWidget.typedInput('types',element[1]);
+            //         }
+            //         if(!complexPayload[i]){
+            //             if(!element[2]){complexPayloadWidget.typedInput('value',"");}
+            //             else{complexPayloadWidget.typedInput('value',element[2]);}
+                        
+            //             // complexPayloadWidget.typedInput('type',element[1]);
+            //         }
+            //         else{
+            //             complexPayloadWidget.typedInput('value',complexPayload[i].value);
+            //             // complexPayloadWidget.typedInput('type',complexPayload[i].type);
+            //             if(!Array.isArray(element[1])){
+            //             complexPayloadWidget.typedInput('type',complexPayload[i].type);
+            //         }
+            //         }
+            //     })
+            // }
+            function generateComplexField(object){
+                $('#complexPayload').empty();
+                object.map((element,i)=>{
+                var row = $('<div/>',{style:"display:flex; align-items: baseline; margin-top:8px;"})
+                .appendTo($('#complexPayload'));
+                $('<div/>',{style:"display:inline-block;text-align:right; width:120px; padding-right:10px; box-sizing:border-box;"})
+                                .text(" "+element['name']+" :")
+                                .appendTo(row);
+                    var complexPayloadWidget = $('<input/>',{class:"classComplexPayload",id:"property"+i,type:"text",style:"width: 300px;"})
+                    .appendTo(row)
+                    
+                    
+                    
+                    // complexPayloadWidget.typedInput('value',"test value "+i);
+                    if(element['type']!='select'){
+                        complexPayloadWidget.typedInput({types:['msg','flow','global',element['type']]});
+                        complexPayloadWidget.typedInput('type',element['type']);
+                    }
+                    else{
+                        complexPayloadWidget.typedInput({types: [
+                            {
+                                value: element['name'],
+                                options: element['options'].map(x=>{return{ value: x, label: x}})
+                            }
+                        ]});
+                    }
+                    if(!complexPayload[i]){
+                        if(!element.hasOwnProperty('default')){complexPayloadWidget.typedInput('value',"");}
+                        else{complexPayloadWidget.typedInput('value',element['default']);}
+                    }
+                    else{
+                        complexPayloadWidget.typedInput('value',complexPayload[i].value);
+                        if(element['type']!='select'){
+                        complexPayloadWidget.typedInput('type',complexPayload[i].type);
+                    }
+                    }
+                })
+            }
+            //node-red oneditprepare
+            if(!this.complexPayload){this.complexPayload=[];}
+            let complexPayload=this.complexPayload;
+            
+            let initContent=this.content;
+            let initMethod=this.method;
+            
+
+            $('#node-input-struct').typedInput({
+                default: 'str',
+                typeField: $("#node-input-structType"),
+                types: ['flow','global','msg','str']
+            });
+
+            
+            const optionsContent=Object.keys(structure).map(x=>{
+                return{value: x, label: x};
+            });
+            $("#node-input-content").typedInput({
+                types: [
+                    {
+                        value: "content",
+                        options: optionsContent
+                    }
+                ]
+            });
+            
+            $("#node-input-content").change(function () {
+                if(initContent&&initContent!=$(this).val()){
+                    initContent=$(this).val();
+                    const methodOptions=Object.keys(structure[$(this).val()]).map(x=>{
+                return{value: x, label: x};})
+                    initMethod=methodOptions[0]['value'];
+                    complexPayload=[];
+                    $("#node-input-method").typedInput(
+                        'types', [
+                            {
+                                value: "method",
+                                options: methodOptions
+                            }
+                        ]
+                    );
+                    manageDisplay(this);
+                }
+            });
+            
+            $("#node-input-method").typedInput({
+                types: [
+                    {
+                        value: "method",
+                        options: Object.keys(structure[$("#node-input-content").val()]).map(x=>{
+                return{value: x, label: x};})
+                    }
+                ]
+            });
+
+            $("#node-input-method").change(function () {
+                
+                if(initMethod&&initMethod!=$(this).val()){
+                    initMethod=$(this).val();
+                    complexPayload=[];
+                    manageDisplay(this);
+                    console.log("mngdisplay called from filechange");
+                    
+                }
+            });
+            manageDisplay();
+
+        },
+        oneditsave: function() {
+            this.complexPayload=[];
+            var sz=$("#complexPayload").find(".classComplexPayload").length;
+            for(let i=0;i<sz;i++){
+                let temp=$("#complexPayload").find("#property"+i);
+                this.complexPayload.push({
+                    value:temp.typedInput('value'),
+                    type:temp.typedInput('type'),
+                    name:structure[$("#node-input-content").val()][$("#node-input-method").val()][i]['name']
+                });
+            }
+        },
+        oneditresize: function() {
+           
+        },
+        label: function() {
+            return this.name||"pisignage-services";
+        }
+    });
+</script>
+
+<script type="text/x-red" data-template-name="pisignage-services">
+    <div class="form-row">
+        <label for="node-input-creds"><i class="fa fa-tag"></i> Credentials</label>
+        <input type="text" id="node-input-creds">
+    </div>
+
+    <div class="form-row">
+        <label for="node-input-content"> What</label>
+        <input type="text" id="node-input-content">
+    </div>
+
+    <div class="form-row">
+        <label for="node-input-method"> Action</label>
+        <input type="text" id="node-input-method">
+    </div>
+
+    
+    
+
+    <div class="form-row" id="complexPayload"></div>
+
+    
+
+</script>
+
+<script type="text/html" data-help-name="pisignage-services">
+    <p>A simple node that converts the input payload into the pisignage's API services</p>
+</script>
