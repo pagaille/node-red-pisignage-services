@@ -15,6 +15,10 @@ The REST API module provides a generic interface to various subsystems of the pi
 
 Ensure you provided your login/password in the credentials, write your hostname on the model http://IPserver:port for the opensource server, or on https://yourusername.pisignage.com for the hosted service. Check the "Open-source server" checkbox accordingly.
 
+### First-time authentication (OTP)
+
+Since piSignage 3.5.0, login from an unknown location requires a one-time OTP verification. On first deploy, the node will fail to authenticate and piSignage will send an OTP code to your registered email. Open the credential config node, paste the OTP code in the **OTP Code** field and redeploy. Once authentication succeeds, the server's IP is trusted and the OTP will never be required again from that location — you can then clear the OTP field.
+
 ## Use
 
 # Files
